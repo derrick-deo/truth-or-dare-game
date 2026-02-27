@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth or Dare ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+}
+
+/* 🎵 Top Right Music Button */
+.music-control {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: black;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    z-index: 1000;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 15px;
+    color: #ff4d6d;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 5px 0;
+    width: 100%;
+}
+
+.start-btn {
+    background-color: black;
+    color: white;
+}
+
+.truth {
+    background-color: white;
+    border: 2px solid #ff4d6d;
+    color: #ff4d6d;
+}
+
+.dare {
+    background-color: #ff4d6d;
+    color: white;
+}
+
+#spicyBtn {
+    background-color: #ffe6ea;
+}
+
+#gameArea {
+    display: none;
+}
+
+#turnDisplay {
+    margin: 15px 0;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+#output {
+    margin-top: 15px;
+    font-size: 18px;
+    min-height: 60px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    button { font-size: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 Music Button Top Right -->
+<button class="music-control" onclick="toggleMusic()" id="musicBtn">
+🎵 Play Music
+</button>
+
+<div class="container">
+
+<h1>Truth or Dare ❤️</h1>
+
+<!-- Setup Area -->
+<div id="setup">
+    <input type="text" id="player1" placeholder="Enter Player 1 Name">
+    <input type="text" id="player2" placeholder="Enter Player 2 Name">
+    <button class="start-btn" onclick="startGame()">Start Game</button>
+</div>
+
+<!-- Game Area -->
+<div id="gameArea">
+    <div id="turnDisplay"></div>
+
+    <button id="spicyBtn" onclick="toggleSpicy()">🌸 Spicy Mode: OFF</button>
+
+    <button class="truth" onclick="playTurn('truth')">Truth</button>
+    <button class="dare" onclick="playTurn('dare')">Dare</button>
+
+    <p id="output"></p>
+</div>
+
+</div>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+    <source src="Beloved(chosic.com).mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let players = [];
+let currentPlayer = 0;
+let spicyMode = false;
+
+// Normal Questions
+const normalTruths = [
+    "When did you first realize you liked me?",
+    "What is your favorite memory of us?",
+    "What do you love most about me?",
+    "What was your first impression of me?"
+];
+
+const normalDares = [
+    "Hug your partner for 30 seconds.",
+    "Kiss your partner on the forehead.",
+    "Give 3 compliments right now.",
+    "Hold hands and stare into each other's eyes for 20 seconds."
+];
+
+// Spicy Questions
+const spicyTruths = [
+    "What part of me do you secretly admire most?",
+    "Have you ever had a romantic dream about me?",
+    "What is one thing you've imagined us doing alone?",
+    "What outfit would you love to see me wear?"
+];
+
+const spicyDares = [
+    "Whisper something very romantic in your partner’s ear.",
+    "Kiss your partner somewhere unexpected (respectfully).",
+    "Slow dance together for one minute.",
+    "Let your partner choose your next profile picture."
+];
+
+function startGame() {
+    const p1 = document.getElementById("player1").value.trim();
+    const p2 = document.getElementById("player2").value.trim();
+
+    if (!p1 || !p2) {
+        alert("Please enter both player names!");
+        return;
+    }
+
+    players = [p1, p2];
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("gameArea").style.display = "block";
+    updateTurnDisplay();
+}
+
+function updateTurnDisplay() {
+    document.getElementById("turnDisplay").innerText =
+        (spicyMode ? "🔥 SPICY MODE 🔥\n" : "") +
+        "❤️ It's " + players[currentPlayer] + "'s Turn";
+}
+
+function playTurn(type) {
+    const truths = spicyMode ? spicyTruths : normalTruths;
+    const dares = spicyMode ? spicyDares : normalDares;
+
+    let text = "";
+
+    if (type === "truth") {
+        text = truths[Math.floor(Math.random() * truths.length)];
+    } else {
+        text = dares[Math.floor(Math.random() * dares.length)];
+    }
+
+    document.getElementById("output").innerText = text;
+
+    currentPlayer = (currentPlayer + 1) % players.length;
+    updateTurnDisplay();
+}
+
+function toggleSpicy() {
+    spicyMode = !spicyMode;
+    const btn = document.getElementById("spicyBtn");
+
+    if (spicyMode) {
+        btn.innerText = "🔥 Spicy Mode: ON";
+        btn.style.backgroundColor = "darkred";
+        btn.style.color = "white";
+    } else {
+        btn.innerText = "🌸 Spicy Mode: OFF";
+        btn.style.backgroundColor = "#ffe6ea";
+        btn.style.color = "black";
+    }
+
+    updateTurnDisplay();
+}
+
+function toggleMusic() {
+    const music = document.getElementById("bgMusic");
+    const btn = document.getElementById("musicBtn");
+
+    if (music.paused) {
+        music.play();
+        btn.innerText = "🔊 Stop Music";
+    } else {
+        music.pause();
+        btn.innerText = "🎵 Play Music";
+    }
+}
+</script>
+
+</body>
+</html>
